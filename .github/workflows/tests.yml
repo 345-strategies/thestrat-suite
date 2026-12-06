@@ -1,0 +1,69 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # grammar/tests/test_nt_parity.py compiles the NinjaTrader engine with Mono and skips
+      # without it, so install it and fail if it is missing rather than skip silently.
+      - name: Install Mono and pytest
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mono-mcs mono-runtime
+          command -v mcs mono
+          python -m pip install pytest==9.2.0
+
+      - name: Grammar tests (reference, Pine, thinkorswim and NinjaTrader parity)
+        working-directory: grammar
+        run: python -m pytest -q -p no:cacheprovider -rs
+
+      - name: Volume profile phase 0 tests
+        working-directory: diagnostics/volume-profile-phase0
+        run: python -m unittest discover -s tests
+
+      - name: EZ Mode build is up to date
+        run: python ez-mode/build_ez.py --check
+
+      # The zip is compared by content, not bytes: deflate output can differ between zlib builds.
+      - name: NinjaTrader package matches its sources
+        run: |
+          python - <<'PY'
+          import glob, re, sys, zipfile
+          src = "ninjatrader/src/Indicators/TheStratSuite/"
+          version = re.search(r'public const string Version = "([^"]+)"', open(src + "TheStratSuite.cs", encoding="utf-8").read()).group(1)
+          path = f"ninjatrader/dist/TheStratSuite_NT8_v{version}.zip"
+          found = sorted(glob.glob("ninjatrader/dist/*.zip"))
+          if found != [path]:
+              sys.exit(f"expected only {path} in ninjatrader/dist, found {found}")
+          stale = []
+          with zipfile.ZipFile(path) as z:
+              for name in ("TheStratSuite.cs", "TheStratSuiteEngine.cs"):
+                  if z.read("Indicators/TheStratSuite/" + name) != open(src + name, "rb").read():
+                      stale.append(name)
+          if stale:
+              sys.exit(f"{path} is stale for {stale}: run python3 ninjatrader/build_zip.py")
+          print(path, "matches its sources")
+          PY
