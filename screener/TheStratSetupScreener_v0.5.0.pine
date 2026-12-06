@@ -13,7 +13,7 @@
 // What carries over from the Suite unchanged (copied, not re-derived):
 //   - classification, Failing 2s, hammers/shooters: the TheStratGrammar library
 //   - findExhaustionLevels() current channel (P0-2), detectFailed2(), shouldDrawC1Level()
-//   - the seven in-force terms of computeSignalState() (DEBUG-TERMS-1, CSS-1, CONT22-PRIOR-1)
+//   - the in-force terms of computeSignalState() (DEBUG-TERMS-1, CSS-1, CONT22-PRIOR-1, OUTSIDE-IF-1)
 //   - getSignalDirection() for the Lead (LEAD-F2-TIEBREAK-2), the Domino chain (DOMINO-PREVIEW-1)
 //   - FTFC as calculateFTFC(): strict close > open, a doji buckets down
 //
@@ -561,6 +561,11 @@ evalSlot(float c1H, float c1L, float c1O, float c1C, float ccO, float ccH, float
     t_cont22_h     = showContinuations and c1_was_2u and cc_is_2u and twotwo_cont_high_passes_momo
     t_exp32_h      = showRangeExpansions and c1_is_3 and cc_is_2u
     t_f2_h         = show_p3_toggle and is_f2d and p3_high_passes_ftfc
+    // FIX OUTSIDE-IF-1 (2026-11-05, ported from the Suite v3.2.0): an outside bar (3) is in force
+    // toward the side of C1 it closes beyond, and not in force closed back inside C1. The
+    // "closes beyond" half is currently_above/below_trigger below; the FTFC gate is
+    // drawHigh/drawLow (shouldDrawC1Level's 3 branch). Needs "Outside Bars (3 Exp)" on.
+    t_exp3_h       = show3Expansions and cc_is_3
     t_insideRev_l  = isInside and not c2_closed_down and cc_is_2d
     t_insideCont_l = inside_bearish and showInsideContinuations and inside_cont_low_passes_momo and cc_is_2d
     t_hamSho_l     = shooter_shows and cc_broke_low
@@ -568,8 +573,9 @@ evalSlot(float c1H, float c1L, float c1O, float c1C, float ccO, float ccH, float
     t_cont22_l     = showContinuations and c1_was_2d and cc_is_2d and twotwo_cont_low_passes_momo
     t_exp32_l      = showRangeExpansions and c1_is_3 and cc_is_2d
     t_f2_l         = show_p3_toggle and is_f2u and p3_low_passes_ftfc
-    signal_in_force_high = t_insideRev_h or t_insideCont_h or t_hamSho_h or t_rev22_h or t_cont22_h or t_exp32_h or t_f2_h
-    signal_in_force_low = t_insideRev_l or t_insideCont_l or t_hamSho_l or t_rev22_l or t_cont22_l or t_exp32_l or t_f2_l
+    t_exp3_l       = show3Expansions and cc_is_3
+    signal_in_force_high = t_insideRev_h or t_insideCont_h or t_hamSho_h or t_rev22_h or t_cont22_h or t_exp32_h or t_exp3_h or t_f2_h
+    signal_in_force_low = t_insideRev_l or t_insideCont_l or t_hamSho_l or t_rev22_l or t_cont22_l or t_exp32_l or t_exp3_l or t_f2_l
     currently_above_trigger = ccC > c1H
     currently_below_trigger = ccC < c1L
     three_2u_suppress_low = c1_is_3 and cc_is_2u and not is_f2u
