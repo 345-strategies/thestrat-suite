@@ -115,7 +115,7 @@ Everything public-facing in this repo — docs, README, release notes, listing c
 
 ## Pre-publication scrub checklist
 
-This repository is public, and git history is public forever. Before pushing any branch or opening any PR, scrub your diff — this mirrors the release-time scrub in `docs/RELEASE_CHECKLIST.md` and applies to every contribution, not just releases:
+This repository is public, and git history is public forever. Before pushing any branch or opening any PR, scrub your diff — this applies to every contribution, not just releases:
 
 1. **No pricing, subscription, or business references.** The repo documents an indicator, not a product strategy. Commercial positioning, distribution platforms, and payment anything stay out — including in comments and commit messages.
 2. **No absolute local paths.** Nothing matching `/Users/`, `/home/`, `C:\`. Repo-relative paths only. `grep -rn '/Users/\|/home/' <changed files>` before you push.
