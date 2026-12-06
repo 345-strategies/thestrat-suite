@@ -109,7 +109,7 @@ Broad is the loosest of the three definitions: it checks where the open and clos
 | Weekly bullish in force, daily inside (1D screen) | S4 State = 2, CC = 1 |
 | Weekly inside bar | S4 Type = 1 (default slots), or CC = 1 on a 1W screen |
 
-Room-to-run columns are information, not a tested edge. The project's own research (STR-551) found that filtering on Room adds nothing over TFC alone once a lookahead leak was removed.
+Room-to-run columns are information, not a tested edge. The project's own research found that filtering on Room adds nothing over TFC alone once a lookahead leak was removed.
 
 ## How it differs from the Suite
 

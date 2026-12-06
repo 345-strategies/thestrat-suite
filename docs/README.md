@@ -30,7 +30,6 @@ Engineering docs reference the code by function name and `FIX` tag (grep-able), 
 | Root `README.md` + `LICENSE` (MPL-2.0) | Both | Public-facing; confidential framing removed 2026-07-21 |
 | Root `CHANGELOG.md` | Both | Full version history backfilled from snapshots and `FIX` comments, Keep a Changelog format |
 | Root `CONTRIBUTING.md` | Builder | How to contribute: required reading, FIX-tag conventions, manual verification workflow, PR checklist |
-| `RELEASE_CHECKLIST.md` | — | Pre-flight for the visibility flip: prep done, release-moment items left for the maintainer |
 
 Research-track scripts are documented separately in `../pine/research/README.md`.
 
