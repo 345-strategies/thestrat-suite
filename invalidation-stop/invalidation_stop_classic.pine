@@ -5,7 +5,7 @@
 //
 // ============================================================================
 // Invalidation Stop Classic
-// Fork of code/pa_invalidation_stop.pine (natebking/thestrat @ c99d1b2, 2026-08-08).
+// Fork of the Classic path of my PA Invalidation Stop, as it stood on 2026-08-08.
 //
 // Three deliberate differences from the parent:
 //
@@ -38,9 +38,9 @@
 // every tighten suspended. The widen's benefit (surviving an outside bar's second-side sweep)
 // is a minutes-scale event; its cost scales with the 3's timeframe. So only the 15m may latch,
 // and a live 30m/60m 3 changes nothing until it completes, when the close-based tighten already
-// counts it. To be ported back to the canonical pa_invalidation_stop.pine. The latch is still
+// counts it. The latch is still
 // the one rule that can WIDEN the stop - switch respect_3 off if you need the pure one-way
-// ratchet (and to match what the server-side port enforces).
+// ratchet.
 // ============================================================================
 
 //@version=6
@@ -66,28 +66,19 @@ show_exit_x      = input.bool(true,  "Mark stop-trigger points (X)", group=G_VIS
 G_DEBUG = "Debug"
 log_flips = input.bool(false, "Emit diagnostic Pine Logs", group=G_DEBUG)
 
-// === Prior completed HTF bar H/L (anti-repaint: lookahead_on + [1]) ===
-p30h = request.security(syminfo.tickerid, "30", high[1], lookahead=barmerge.lookahead_on)
-p30l = request.security(syminfo.tickerid, "30", low[1],  lookahead=barmerge.lookahead_on)
-p60h = request.security(syminfo.tickerid, "60", high[1], lookahead=barmerge.lookahead_on)
-p60l = request.security(syminfo.tickerid, "60", low[1],  lookahead=barmerge.lookahead_on)
+// === Completed HTF/LTF bar values (anti-repaint: lookahead_on + [1]/[2]) ===
+// One request per timeframe, returned as a tuple: the same expressions and offsets as the
+// fifteen single-value requests this replaces, in four calls.
+// 30m and 60m: prior completed bar H/L, the just-closed close, and the two-back H/L (for the
+// 2u/2d tighten at HTF close).
+[p30h, p30l, p30c1, p30h2, p30l2] = request.security(syminfo.tickerid, "30", [high[1], low[1], close[1], high[2], low[2]], lookahead=barmerge.lookahead_on)
+[p60h, p60l, p60c1, p60h2, p60l2] = request.security(syminfo.tickerid, "60", [high[1], low[1], close[1], high[2], low[2]], lookahead=barmerge.lookahead_on)
 
-// === Just-closed HTF close + two-back H/L (for the 2u/2d tighten at HTF close) ===
-p30c1 = request.security(syminfo.tickerid, "30", close[1], lookahead=barmerge.lookahead_on)
-p30h2 = request.security(syminfo.tickerid, "30", high[2],  lookahead=barmerge.lookahead_on)
-p30l2 = request.security(syminfo.tickerid, "30", low[2],   lookahead=barmerge.lookahead_on)
-p60c1 = request.security(syminfo.tickerid, "60", close[1], lookahead=barmerge.lookahead_on)
-p60h2 = request.security(syminfo.tickerid, "60", high[2],  lookahead=barmerge.lookahead_on)
-p60l2 = request.security(syminfo.tickerid, "60", low[2],   lookahead=barmerge.lookahead_on)
+// Prior completed DAY (gap-fill seed levels only - see the seed branch note).
+[pDh, pDl] = request.security(syminfo.tickerid, "D", [high[1], low[1]], lookahead=barmerge.lookahead_on)
 
-// === Prior completed DAY (gap-fill seed levels only - see the seed branch note) ===
-pDh = request.security(syminfo.tickerid, "D", high[1],  lookahead=barmerge.lookahead_on)
-pDl = request.security(syminfo.tickerid, "D", low[1],   lookahead=barmerge.lookahead_on)
-
-// === 15m LTF reference (F2 tighten target + live-3 detection) ===
-ltf15_close_prev = request.security(syminfo.tickerid, "15", close[1], lookahead=barmerge.lookahead_on)
-ltf15_high_prev  = request.security(syminfo.tickerid, "15", high[1],  lookahead=barmerge.lookahead_on)
-ltf15_low_prev   = request.security(syminfo.tickerid, "15", low[1],   lookahead=barmerge.lookahead_on)
+// 15m LTF reference (F2 tighten target + live-3 detection).
+[ltf15_close_prev, ltf15_high_prev, ltf15_low_prev] = request.security(syminfo.tickerid, "15", [close[1], high[1], low[1]], lookahead=barmerge.lookahead_on)
 
 // === Running H/L for in-progress HTF/LTF bars, accumulated from chart bars ===
 new15 = ta.change(time("15")) != 0
