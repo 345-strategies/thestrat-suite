@@ -1,6 +1,6 @@
 # TheStrat Suite
 
-Free, open-source multi-timeframe price-action indicator for TradingView (Pine Script v6), implementing Rob Smith's TheStrat methodology. Built and maintained by **345 Strategies**; sibling tools and research tracks live in this repo alongside it.
+TheStrat Suite is the free, open-source TheStrat indicator for TradingView (Pine Script v6), built and maintained by **345 Strategies**. It numbers every candle 1, 2u, 2d or 3, detects Strat combos like 2-1-2, 3-1-2 and 2-2 reversals, marks Failed 2s, shows full timeframe continuity (FTFC) across six timeframes, and draws entries, magnitude and exhaustion targets, and stop losses, with alerts. TheStrat is Rob Smith's price action methodology. Current version: v3.2.0 (November 2026). Sibling tools and research tracks live in this repo alongside it.
 
 **What counts as "TheStrat Suite":** whatever ships inside the one TheStrat Suite indicator script on TradingView. Tools that ship as their own scripts are siblings under this roof with their own names — if one later merges into the indicator, it joins the Suite. Distribution decides, not methodology.
 
@@ -27,8 +27,9 @@ and each close the mean of four prices, so their opens, highs, lows and closes a
 that traded, and Strat bar types read from them are wrong. Do not use TheStrat Suite, or any
 tool in this repo, on a Heiken-Ashi chart. Use candles, bars (OHLC) or hollow candles.
 
-- **TradingView:** the Suite does not detect a Heiken-Ashi chart, and its higher timeframes are
-  then built from Heiken-Ashi prices too, so every row of the table is affected.
+- **TradingView:** since v3.2.0 the Suite refuses a Heiken-Ashi chart and shows an error instead
+  of drawing levels (`NO-HA-1`). Earlier versions did not detect one, and their higher timeframes
+  were then built from Heiken-Ashi prices too, so every row of the table was affected.
 - **NinjaTrader:** the port refuses Heiken-Ashi charts and shows a notice instead.
 - **thinkorswim:** the beta does not detect a Heiken-Ashi chart. Use candles or bars.
 
