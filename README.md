@@ -2,7 +2,7 @@
 
 Free, open-source multi-timeframe price-action indicator for TradingView (Pine Script v6), implementing Rob Smith's TheStrat methodology. Built and maintained by **345 Strategies**; sibling tools and research tracks live in this repo alongside it.
 
-**What counts as "TheStrat Suite":** whatever ships inside the one TheStrat Suite indicator script on TradingView. Tools that ship as their own scripts are siblings under this roof with their own names — if one later merges into the indicator, it joins the Suite. Distribution decides, not methodology.
+**What counts as "TheStrat Suite":** whatever ships inside the main TheStrat Suite indicator script on TradingView. Companion scripts (like the Setup Screener and EZ Mode) live in this repo under their own names.
 
 ## The indicator
 
@@ -18,19 +18,18 @@ Setup guides and background: [thestratsuite.com](https://thestratsuite.com)
 2. Pick a Timeframe Preset (TheStrat Classic, Scalp, Day Trade, Futures/Crypto, Swing Trade, Investing) — or set Custom and configure the six slots yourself.
 3. Read `docs/concepts/bar-types.md` and `docs/concepts/signals.md` to learn what you're looking at.
 
-## No Heiken-Ashi
+## No Heikin Ashi
 
 TheStrat reads real candles. Every bar type compares a candle's traded high and low with the
 prior candle's, and in-force, Failing 2s and continuity compare traded opens and closes.
-Heiken-Ashi candles are averages: each open is the midpoint of the previous Heiken-Ashi candle
+Heikin Ashi candles are averages: each open is the midpoint of the previous Heikin Ashi candle
 and each close the mean of four prices, so their opens, highs, lows and closes are not prices
 that traded, and Strat bar types read from them are wrong. Do not use TheStrat Suite, or any
-tool in this repo, on a Heiken-Ashi chart. Use candles, bars (OHLC) or hollow candles.
+tool in this repo, on a Heikin Ashi chart. Use candles, bars (OHLC) or hollow candles.
 
-- **TradingView:** the Suite does not detect a Heiken-Ashi chart, and its higher timeframes are
-  then built from Heiken-Ashi prices too, so every row of the table is affected.
-- **NinjaTrader:** the port refuses Heiken-Ashi charts and shows a notice instead.
-- **thinkorswim:** the beta does not detect a Heiken-Ashi chart. Use candles or bars.
+- **TradingView:** as of v3.2.0 (`NO-HA-1`), the Suite detects and refuses Heikin Ashi charts.
+- **NinjaTrader:** the port refuses Heikin Ashi charts and shows a notice instead.
+- **thinkorswim:** the beta does not detect a Heikin Ashi chart. Use candles or bars.
 
 ## Repository contents
 
