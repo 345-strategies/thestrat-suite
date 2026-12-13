@@ -2,7 +2,7 @@
 
 TheStrat Suite is the free, open-source TheStrat indicator for TradingView (Pine Script v6), built and maintained by **345 Strategies**. It numbers every candle 1, 2u, 2d or 3, detects Strat combos like 2-1-2, 3-1-2 and 2-2 reversals, marks Failed 2s, shows full timeframe continuity (FTFC) across six timeframes, and draws entries, magnitude and exhaustion targets, and stop losses, with alerts. TheStrat is Rob Smith's price action methodology. Current version: v3.2.0 (November 2026). Sibling tools and research tracks live in this repo alongside it.
 
-**What counts as "TheStrat Suite":** whatever ships inside the one TheStrat Suite indicator script on TradingView. Tools that ship as their own scripts are siblings under this roof with their own names — if one later merges into the indicator, it joins the Suite. Distribution decides, not methodology.
+**What counts as "TheStrat Suite":** whatever ships inside the main TheStrat Suite indicator script on TradingView. Companion scripts (like the Setup Screener and EZ Mode) live in this repo under their own names.
 
 ## The indicator
 
@@ -18,20 +18,18 @@ Setup guides and background: [thestratsuite.com](https://thestratsuite.com)
 2. Pick a Timeframe Preset (TheStrat Classic, Scalp, Day Trade, Futures/Crypto, Swing Trade, Investing) — or set Custom and configure the six slots yourself.
 3. Read `docs/concepts/bar-types.md` and `docs/concepts/signals.md` to learn what you're looking at.
 
-## No Heiken-Ashi
+## No Heikin Ashi
 
 TheStrat reads real candles. Every bar type compares a candle's traded high and low with the
 prior candle's, and in-force, Failing 2s and continuity compare traded opens and closes.
-Heiken-Ashi candles are averages: each open is the midpoint of the previous Heiken-Ashi candle
+Heikin Ashi candles are averages: each open is the midpoint of the previous Heikin Ashi candle
 and each close the mean of four prices, so their opens, highs, lows and closes are not prices
 that traded, and Strat bar types read from them are wrong. Do not use TheStrat Suite, or any
-tool in this repo, on a Heiken-Ashi chart. Use candles, bars (OHLC) or hollow candles.
+tool in this repo, on a Heikin Ashi chart. Use candles, bars (OHLC) or hollow candles.
 
-- **TradingView:** since v3.2.0 the Suite refuses a Heiken-Ashi chart and shows an error instead
-  of drawing levels (`NO-HA-1`). Earlier versions did not detect one, and their higher timeframes
-  were then built from Heiken-Ashi prices too, so every row of the table was affected.
-- **NinjaTrader:** the port refuses Heiken-Ashi charts and shows a notice instead.
-- **thinkorswim:** the beta does not detect a Heiken-Ashi chart. Use candles or bars.
+- **TradingView:** as of v3.2.0 (`NO-HA-1`), the Suite detects and refuses Heikin Ashi charts.
+- **NinjaTrader:** the port refuses Heikin Ashi charts and shows a notice instead.
+- **thinkorswim:** the beta does not detect a Heikin Ashi chart. Use candles or bars.
 
 ## Repository contents
 
